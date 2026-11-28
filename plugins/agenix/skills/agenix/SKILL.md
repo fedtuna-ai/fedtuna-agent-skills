@@ -201,6 +201,37 @@ tasks:
     timeoutS: 180
 ```
 
+**Leading through a playbook.** One work, as a Mind's playbook says to do it.
+This is for a Mind in the format of `mind-format` (`mind.yaml`, `playbooks/`):
+the other commands read the engine's own flat and tree forms and cannot be
+given such a Mind, and `play` cannot be given theirs.
+
+```bash
+agenix play parts -p profile.yaml --mind ./the-mind \
+  --in table=/data/parts.csv -w ./work     # ./work is empty when a work begins
+
+# only after a work was interrupted (stopped, killed, exit 2 or 130) — one
+# that ended with 0 or 1 is over and is not led again:
+agenix play parts -p profile.yaml --mind ./the-mind -w ./work --continue
+```
+
+The task is the playbook, `--in <name>=<path>` for every input it cannot do
+without, and the working directory. The Mind is checked first: one with a
+defect is not led through. The engine keeps the order of steps, the loops,
+where each outcome leads, the tries and the checks; the model does one step
+at a time, in a new session, given that step and the part of the Mind it
+names. The outputs are left in the working directory, and the record of the
+work beside it, in `<workspace>.play` (`journal.jsonl`, and for every try
+of a step what the model was given, what it did and what the checks
+printed). `--continue` goes on from the last step that was accepted — on the
+same Mind only. Exit codes: 0 done, 1 led to its end and not done, 2 could
+not be led (the Mind has a defect, an input is missing, the executor would
+not start, a check could not be run), 130 stopped. `--mind` may be left out
+when the profile's `knowledge` is one directory. On margaret the whole
+playbook is handed over and margaret leads itself (`margaret play`); there
+`-t/--timeout` does not apply, and margaret's own limits are the profile's
+`extraArgs`.
+
 **Training.** For carrying what a person made for a frontier model — a skill,
 rules, notes, in any form — into the Mind of a small agent. It is a different
 thing from a round (below): the tasks are fixed beforehand, and their checkers
